@@ -13,7 +13,7 @@ st.set_page_config(
 BASE_DIR = Path(__file__).parent
 
 
-@st.cache_data(show_spinner=False)
+
 def read_asset(filename):
     return (BASE_DIR / filename).read_text(encoding="utf-8")
 
