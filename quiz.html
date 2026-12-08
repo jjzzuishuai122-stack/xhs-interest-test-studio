@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173c32">
+  <meta name="description" content="一套轻松的兴趣偏好测试，凭第一直觉作答。">
+  <title>兴趣测试</title>
+  <link rel="stylesheet" href="quiz.css">
+</head>
+<body>
+  <div class="ambient ambient-one" aria-hidden="true"></div>
+  <div class="ambient ambient-two" aria-hidden="true"></div>
+
+  <header class="quiz-topbar">
+    <a class="quiz-brand" href="index.html" aria-label="返回兴趣测试工作台">
+      <span class="quiz-brand-mark">测</span>
+      <span>
+        <small>XHS INTEREST TEST</small>
+        <strong>兴趣人格实验室</strong>
+      </span>
+    </a>
+    <span class="entertainment-pill">仅供兴趣探索与娱乐</span>
+  </header>
+
+  <main class="quiz-app" id="quizApp" aria-live="polite">
+    <section class="loading-card">
+      <span class="loading-dot"></span>
+      <p>正在打开这份测试…</p>
+    </section>
+  </main>
+
+  <footer class="quiz-footer">
+    <span>没有标准答案，凭第一直觉选择</span>
+    <span>NO RIGHT ANSWER · JUST YOUR TYPE</span>
+  </footer>
+
+  <div class="quiz-toast" id="quizToast" role="status" aria-live="polite"></div>
+  <script src="quiz.js"></script>
+</body>
+</html>

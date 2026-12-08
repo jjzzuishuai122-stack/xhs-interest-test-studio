@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="批量生成小红书兴趣测试的标题、正文、题目与结果文案。">
+  <title>兴趣测试量产工作台</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="control-panel" aria-label="生成设置">
+      <div class="brand">
+        <div class="brand-mark">测</div>
+        <div>
+          <p class="eyebrow">XHS CONTENT LAB</p>
+          <h1>兴趣测试量产工作台</h1>
+        </div>
+      </div>
+
+      <div class="panel-scroll">
+        <section class="control-section">
+          <div class="section-heading">
+            <label for="topics">测试主题</label>
+            <span class="mini-label">每行一个</span>
+          </div>
+          <textarea id="topics" rows="6" spellcheck="false">咖啡
+周末旅行
+拍照审美</textarea>
+          <div class="topic-actions">
+            <button class="text-button" id="sampleTopics" type="button">换个示例</button>
+            <span id="topicCount">5 个主题</span>
+          </div>
+        </section>
+
+        <section class="control-section">
+          <div class="section-heading">
+            <label>内容风格</label>
+          </div>
+          <div class="style-grid" id="styleGrid">
+            <button class="style-card active" type="button" data-style="friend">
+              <span>闺蜜挖宝</span>
+              <small>亲切 · 有互动感</small>
+            </button>
+            <button class="style-card" type="button" data-style="sharp">
+              <span>犀利吐槽</span>
+              <small>反差 · 强记忆点</small>
+            </button>
+            <button class="style-card" type="button" data-style="gentle">
+              <span>温柔治愈</span>
+              <small>松弛 · 有共鸣</small>
+            </button>
+            <button class="style-card" type="button" data-style="rational">
+              <span>理性干货</span>
+              <small>清晰 · 重结构</small>
+            </button>
+          </div>
+        </section>
+
+        <section class="control-section compact-grid">
+          <label class="field">
+            <span>每个主题生成</span>
+            <select id="variantCount">
+              <option value="1" selected>1 套 · 精修版</option>
+              <option value="2">2 套</option>
+              <option value="3">3 套</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>每套题目数</span>
+            <select id="questionCount">
+              <option value="5">5 题</option>
+              <option value="6">6 题</option>
+              <option value="7" selected>7 题 · 推荐</option>
+              <option value="8">8 题</option>
+            </select>
+          </label>
+          <label class="field field-wide">
+            <span>目标读者</span>
+            <input id="audience" type="text" value="18-28 岁、喜欢自我探索的年轻女生" maxlength="40">
+          </label>
+          <label class="field field-wide">
+            <span>答题页视觉</span>
+            <select id="themeMode">
+              <option value="auto" selected>自动轮换 · 每套不同</option>
+              <option value="editorial">编辑杂志</option>
+              <option value="postcard">旅行明信片</option>
+              <option value="darkroom">暗房胶片</option>
+              <option value="night">深夜电台</option>
+              <option value="zine">时尚拼贴</option>
+              <option value="notebook">手帐笔记</option>
+              <option value="gallery">艺术画廊</option>
+              <option value="candy">奶油糖果</option>
+              <option value="arcade">像素街机</option>
+              <option value="botanical">植物图鉴</option>
+              <option value="brutalist">粗野主义</option>
+              <option value="cinema">午夜影院</option>
+            </select>
+          </label>
+          <label class="field field-wide">
+            <span>固定标签</span>
+            <input id="customTags" type="text" value="兴趣测试,自我探索" maxlength="80">
+          </label>
+          <label class="field field-wide">
+            <span>随机种子 <em>同一种子可复现结果</em></span>
+            <div class="seed-row">
+              <input id="seed" type="text" value="FINDTYPE" maxlength="24" spellcheck="false">
+              <button class="icon-button" id="randomSeed" type="button" title="随机种子" aria-label="随机种子">↻</button>
+            </div>
+          </label>
+        </section>
+
+        <section class="control-section switches">
+          <label class="switch-row">
+            <span>
+              <strong>加入互动引导</strong>
+              <small>增加评论与收藏提示</small>
+            </span>
+            <input id="includeCTA" type="checkbox" checked>
+            <i aria-hidden="true"></i>
+          </label>
+          <label class="switch-row">
+            <span>
+              <strong>加入表情符号</strong>
+              <small>适合轻松的内容风格</small>
+            </span>
+            <input id="includeEmoji" type="checkbox" checked>
+            <i aria-hidden="true"></i>
+          </label>
+        </section>
+
+        <button class="generate-button" id="generateButton" type="button">
+          <span>生成测试内容</span>
+          <kbd>Ctrl ↵</kbd>
+        </button>
+        <p class="safety-note">测试均标注“仅供娱乐”。发布前请人工校对，不使用虚假背书或诱导互动数据。</p>
+      </div>
+    </aside>
+
+    <main class="workspace">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">CONTENT WORKSPACE</p>
+          <h2>内容库</h2>
+        </div>
+        <div class="topbar-actions">
+          <button class="secondary-button" id="exportMarkdown" type="button">导出文案</button>
+          <button class="secondary-button" id="exportCSV" type="button">导出 CSV</button>
+          <button class="secondary-button" id="exportJSON" type="button">导出 JSON</button>
+          <button class="primary-button" id="exportCovers" type="button">批量导出封面</button>
+        </div>
+      </header>
+
+      <section class="stats-strip" aria-label="内容统计">
+        <div class="stat">
+          <span>已生成</span>
+          <strong id="statTests">0</strong>
+          <small>套测试</small>
+        </div>
+        <div class="stat">
+          <span>覆盖主题</span>
+          <strong id="statTopics">0</strong>
+          <small>个方向</small>
+        </div>
+        <div class="stat">
+          <span>可用题目</span>
+          <strong id="statQuestions">0</strong>
+          <small>道</small>
+        </div>
+        <div class="stat stat-wide">
+          <span>当前随机种子</span>
+          <strong id="statSeed">FINDTYPE</strong>
+          <small>换种子可得到一组全新内容</small>
+        </div>
+      </section>
+
+      <section class="toolbar">
+        <div class="search-wrap">
+          <span aria-hidden="true">⌕</span>
+          <input id="searchInput" type="search" placeholder="搜索标题、主题或标签">
+        </div>
+        <div class="filter-pills" id="filterPills">
+          <button class="filter-pill active" type="button" data-filter="all">全部</button>
+          <button class="filter-pill" type="button" data-filter="favorite">已收藏</button>
+        </div>
+        <button class="text-button danger-text" id="clearButton" type="button">清空内容库</button>
+      </section>
+
+      <section id="emptyState" class="empty-state">
+        <div class="empty-visual" aria-hidden="true">
+          <div class="mini-card card-back"></div>
+          <div class="mini-card card-mid"></div>
+          <div class="mini-card card-front">
+            <span>你的隐藏</span>
+            <strong>兴趣人格</strong>
+            <i>START →</i>
+          </div>
+        </div>
+        <p class="eyebrow">READY WHEN YOU ARE</p>
+        <h2>把灵感变成一套能发的测试</h2>
+        <p>左侧填入主题，几秒生成标题、正文、题目、结果与发布标签。所有数据只保存在当前浏览器。</p>
+        <button class="primary-button" id="emptyGenerate" type="button">先生成一组看看</button>
+      </section>
+
+      <section class="card-grid" id="cardGrid" aria-live="polite"></section>
+    </main>
+  </div>
+
+  <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+
+  <dialog class="detail-dialog" id="detailDialog">
+    <div class="dialog-shell">
+      <header class="dialog-header">
+        <div>
+          <p class="eyebrow" id="dialogEyebrow">TEST DETAIL</p>
+          <h2 id="dialogTitle"></h2>
+        </div>
+        <button class="close-button" id="closeDialog" type="button" aria-label="关闭">×</button>
+      </header>
+      <nav class="dialog-tabs" aria-label="内容详情分类">
+        <button class="dialog-tab active" type="button" data-tab="overview">总览</button>
+        <button class="dialog-tab" type="button" data-tab="questions">题目</button>
+        <button class="dialog-tab" type="button" data-tab="results">结果</button>
+        <button class="dialog-tab" type="button" data-tab="publish">发布文案</button>
+      </nav>
+      <div class="dialog-body" id="dialogBody"></div>
+      <footer class="dialog-footer">
+        <div class="footer-left">
+          <button class="secondary-button" id="regenerateOne" type="button">换一版</button>
+          <button class="secondary-button" id="downloadCover" type="button">下载封面</button>
+          <button class="secondary-button" id="editCurrent" type="button">编辑文案</button>
+          <button class="secondary-button" id="createShareLink" type="button">答题链接</button>
+        </div>
+        <button class="primary-button" id="copyCurrent" type="button">复制当前文案</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <dialog class="share-dialog" id="shareDialog">
+    <div class="share-shell">
+      <header class="share-header">
+        <div>
+          <p class="eyebrow">PLAYABLE TEST LINK</p>
+          <h2>发给读者，直接开始答题</h2>
+        </div>
+        <button class="close-button" id="closeShareDialog" type="button" aria-label="关闭">×</button>
+      </header>
+      <div class="share-body">
+        <div class="share-summary">
+          <span class="share-emoji" id="shareEmoji">✨</span>
+          <div>
+            <small>当前测试</small>
+            <strong id="shareTitle"></strong>
+            <span class="share-environment" id="shareEnvironment">正在检查发布环境…</span>
+          </div>
+        </div>
+        <label class="share-link-field">
+          <span>答题链接 <em>完整测试已编码在链接里</em></span>
+          <textarea id="shareLink" rows="4" readonly spellcheck="false"></textarea>
+        </label>
+        <div class="share-actions">
+          <button class="primary-button" id="copyShareLink" type="button">复制答题链接</button>
+          <button class="secondary-button" id="openQuizPage" type="button">打开答题页</button>
+        </div>
+        <div class="share-note">
+          <strong>分享前说明</strong>
+          <p>链接不依赖服务器即可携带整套测试。要发给不在同一台电脑上的人，需把整个工具文件夹部署到静态托管，再把域名后的答题链接发出去。</p>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <canvas id="coverCanvas" width="1080" height="1440" hidden></canvas>
+  <script src="app.js"></script>
+</body>
+</html>
