@@ -1204,6 +1204,26 @@ select:hover {
   transform: rotate(28deg);
 }
 
+.cover-preview-real {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: #f2eee5;
+  border: 1px solid #d9d2c5;
+}
+
+.cover-preview-real::before {
+  display: none;
+}
+
+.cover-preview-real img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+}
+
 .cover-kicker {
   display: inline-block;
   padding: 7px 10px;

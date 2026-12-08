@@ -49,6 +49,25 @@ const QUIZ_THEMES = [
   { id: "cinema", name: "午夜影院" }
 ];
 
+const COVER_THEMES = [
+  { id: "editorial", name: "奶油编辑", layout: "editorial", bg: "#173C32", bg2: "#102E26", ink: "#FFFDF8", accent: "#F3A27E", secondary: "#DBEA9B", dark: true },
+  { id: "postcard", name: "旅行邮票", layout: "postcard", bg: "#F1DDBB", bg2: "#FFFAF0", ink: "#173E5F", accent: "#EF7658", secondary: "#FFD35F", dark: false },
+  { id: "darkroom", name: "胶片黑金", layout: "film", bg: "#0F100D", bg2: "#1D2018", ink: "#F4F1E7", accent: "#E7F36B", secondary: "#5C6143", dark: true },
+  { id: "night", name: "夜航紫", layout: "night", bg: "#17142C", bg2: "#33265B", ink: "#FBF7FF", accent: "#B8A7FF", secondary: "#F3D9FF", dark: true },
+  { id: "zine", name: "时尚粉黑", layout: "zine", bg: "#FF5C9E", bg2: "#FFEFE6", ink: "#171517", accent: "#FFDC5E", secondary: "#FFF8EF", dark: false },
+  { id: "notebook", name: "手帐蓝", layout: "notebook", bg: "#EEF4FB", bg2: "#FFFDF6", ink: "#24364E", accent: "#F0B875", secondary: "#BBD6EA", dark: false },
+  { id: "gallery", name: "极简画廊", layout: "gallery", bg: "#F2F2EF", bg2: "#FFFFFF", ink: "#111111", accent: "#111111", secondary: "#D4D4CF", dark: false },
+  { id: "candy", name: "糖果蜜桃", layout: "candy", bg: "#FFE9E4", bg2: "#FFF8F1", ink: "#423238", accent: "#D9697F", secondary: "#FFD56B", dark: false },
+  { id: "arcade", name: "街机紫黄", layout: "arcade", bg: "#11152F", bg2: "#1A1446", ink: "#F4F0FF", accent: "#FFEA5A", secondary: "#FF5FAF", dark: true },
+  { id: "botanical", name: "植物鼠尾草", layout: "botanical", bg: "#E9F0E2", bg2: "#FBFBF2", ink: "#244135", accent: "#E2A97B", secondary: "#BBD39F", dark: false },
+  { id: "brutalist", name: "粗野明黄", layout: "brutalist", bg: "#F2EA43", bg2: "#FFFFFF", ink: "#111111", accent: "#FF6B3D", secondary: "#FFFFFF", dark: false },
+  { id: "cinema", name: "午夜酒红", layout: "cinema", bg: "#3B1420", bg2: "#5A2132", ink: "#FFF9ED", accent: "#E5BC6B", secondary: "#8E5A48", dark: true },
+  { id: "sunset", name: "日落珊瑚", layout: "editorial", bg: "#4D203B", bg2: "#8D3D4F", ink: "#FFF4E8", accent: "#FF875F", secondary: "#FFD38C", dark: true },
+  { id: "ocean", name: "海水青", layout: "postcard", bg: "#D8EEE9", bg2: "#F8F3E5", ink: "#0D3F4A", accent: "#0E8C91", secondary: "#F7C67B", dark: false },
+  { id: "lavender", name: "薰衣草", layout: "night", bg: "#30244B", bg2: "#6A4D86", ink: "#FBF7FF", accent: "#D9C5FF", secondary: "#F1A8C8", dark: true },
+  { id: "terrazzo", name: "陶土拼贴", layout: "candy", bg: "#F8ECDF", bg2: "#FFF9F1", ink: "#283B39", accent: "#E88F74", secondary: "#77A99A", dark: false }
+];
+
 const PACK_THEME_IDS = {
   coffee: ["editorial", "cinema"],
   travel: ["postcard", "botanical"],
@@ -1394,7 +1413,7 @@ function init() {
 
 function cacheElements() {
   [
-    "topics", "topicCount", "styleGrid", "variantCount", "questionCount", "audience", "themeMode",
+    "topics", "topicCount", "styleGrid", "variantCount", "questionCount", "audience", "themeMode", "coverMode",
     "customTags", "seed", "includeCTA", "includeEmoji", "generateButton", "sampleTopics",
     "randomSeed", "searchInput", "filterPills", "clearButton", "emptyState", "emptyGenerate",
     "cardGrid", "toastRegion", "statTests", "statTopics", "statQuestions", "statSeed",
@@ -1542,6 +1561,7 @@ function loadState() {
         el.questionCount.value = String(clamp(savedQuestions, 5, 8));
         el.audience.value = saved.controls.audience || el.audience.value;
         el.themeMode.value = saved.controls.themeMode || "auto";
+        el.coverMode.value = saved.controls.coverMode || "auto";
         el.customTags.value = saved.controls.customTags || el.customTags.value;
         el.seed.value = saved.controls.seed || "FINDTYPE";
         el.includeCTA.checked = saved.controls.includeCTA !== false;
@@ -1567,6 +1587,13 @@ function normalizeStoredTest(test) {
     test.theme = theme.id;
     test.themeName = theme.name;
   }
+  if (!test.coverTheme || !COVER_THEMES.some((theme) => theme.id === test.coverTheme)) {
+    const cover = COVER_THEMES.find((theme) => theme.id === test.theme)
+      || COVER_THEMES.find((theme) => theme.layout === test.theme)
+      || COVER_THEMES[0];
+    test.coverTheme = cover.id;
+    test.coverThemeName = cover.name;
+  }
   return test;
 }
 
@@ -1582,6 +1609,7 @@ function saveState() {
         questionCount: controls.questionCount,
         audience: controls.audience,
         themeMode: controls.themeMode,
+        coverMode: controls.coverMode,
         customTags: controls.customTags,
         seed: controls.seed,
         includeCTA: controls.includeCTA,
@@ -1620,6 +1648,7 @@ function getControls() {
     questionCount: clamp(Number(el.questionCount.value) || 7, 5, 8),
     audience: el.audience.value.trim(),
     themeMode: el.themeMode.value,
+    coverMode: el.coverMode.value,
     customTags: el.customTags.value.trim(),
     seed: normalizeSeed(el.seed.value) || "AUTO",
     includeCTA: el.includeCTA.checked,
@@ -1692,6 +1721,13 @@ function generateTest(topic, variant, controls, collisionIndex = 0, usedQuestion
   const preferredThemeIds = PACK_THEME_IDS[pack.id] || QUIZ_THEMES.map((item) => item.id);
   const preferredThemeId = preferredThemeIds[variant % preferredThemeIds.length];
   const theme = forcedTheme || QUIZ_THEMES.find((item) => item.id === preferredThemeId) || QUIZ_THEMES[0];
+  const baseCoverTheme = COVER_THEMES.find((item) => item.id === theme.id);
+  const coverFamily = COVER_THEMES.filter(
+    (item) => item.id === theme.id || item.layout === baseCoverTheme?.layout
+  );
+  const coverTheme = controls.coverMode === "auto"
+    ? coverFamily[Math.floor(random() * coverFamily.length)] || COVER_THEMES[0]
+    : COVER_THEMES.find((item) => item.id === controls.coverMode) || COVER_THEMES[0];
   const id = `test-${hashString(`${seedString}|${Date.now()}|${Math.random()}`).toString(36)}`;
 
   const questions = buildQuestions(topic, pack, questionCount, random, usedQuestionPrompts);
@@ -1712,6 +1748,8 @@ function generateTest(topic, variant, controls, collisionIndex = 0, usedQuestion
     styleLabel: STYLE_META[style].label,
     theme: theme.id,
     themeName: theme.name,
+    coverTheme: coverTheme.id,
+    coverThemeName: coverTheme.name,
     audience: controls.audience,
     title,
     hook,
@@ -1889,6 +1927,7 @@ function renderCards() {
         <span>${test.results.length} 种结果</span>
         <span>${escapeHTML(test.styleLabel)}</span>
         <span>${escapeHTML(test.themeName || "编辑杂志")}</span>
+        <span>${escapeHTML(test.coverThemeName || "奶油编辑")}</span>
       </div>
       <div class="card-actions">
         <button class="open-button" type="button" data-action="open" data-id="${test.id}">查看完整内容</button>
@@ -1962,6 +2001,10 @@ function renderDialogBody() {
     results: renderResultsTab(test),
     publish: renderPublishTab(test)
   }[state.dialogTab];
+  if (state.dialogTab === "overview") {
+    const preview = document.getElementById("coverPreviewImage");
+    if (preview) preview.src = drawCover(test).toDataURL("image/png");
+  }
   el.copyCurrent.textContent = state.dialogEditing ? "保存修改" : state.dialogTab === "publish" ? "复制发布文案" : "复制当前内容";
   el.editCurrent.textContent = state.dialogEditing ? "取消编辑" : "编辑文案";
 }
@@ -1969,11 +2012,8 @@ function renderDialogBody() {
 function renderOverviewTab(test) {
   return `
     <div class="overview-layout">
-      <div class="cover-preview" style="--accent:${test.accent}">
-        <span class="cover-kicker">XHS INTEREST TEST · ${escapeHTML(test.packName)}</span>
-        <span class="cover-emoji">${escapeHTML(test.packEmoji)}</span>
-        <h3>${escapeHTML(test.title)}</h3>
-        <p class="cover-subtitle">${test.questions.length} 道选择题 · ${test.results.length} 种隐藏人格<br>凭第一直觉选择 · 仅供娱乐</p>
+      <div class="cover-preview cover-preview-real">
+        <img id="coverPreviewImage" alt="${escapeHTML(test.title)} 封面预览">
       </div>
       <div class="overview-copy">
         <div class="copy-block">
@@ -1991,6 +2031,10 @@ function renderOverviewTab(test) {
         <div class="copy-block">
           <h4>答题页视觉</h4>
           <p>${escapeHTML(test.themeName || "编辑杂志")} · 生成链接后可在答题页查看</p>
+        </div>
+        <div class="copy-block">
+          <h4>封面设计</h4>
+          <p>${escapeHTML(test.coverThemeName || "奶油编辑")} · 下载封面时使用当前设计</p>
         </div>
         <div class="copy-block">
           <h4>发布标签</h4>
@@ -2414,7 +2458,7 @@ async function exportAllCovers() {
       for (let index = 0; index < state.tests.length; index += 1) {
         const test = state.tests[index];
         const blob = await canvasToBlob(drawCover(test));
-        const name = `${String(index + 1).padStart(3, "0")}_${safeFilename(test.topic)}_${safeFilename(test.title).slice(0, 24)}.png`;
+        const name = `${String(index + 1).padStart(3, "0")}_${safeFilename(test.topic)}_${safeFilename(test.coverThemeName || "封面")}_${safeFilename(test.title).slice(0, 20)}.png`;
         const handle = await directory.getFileHandle(name, { create: true });
         const writable = await handle.createWritable();
         await writable.write(blob);
@@ -2433,7 +2477,7 @@ async function exportAllCovers() {
       for (let index = 0; index < Math.min(state.tests.length, 20); index += 1) {
         const test = state.tests[index];
         const blob = await canvasToBlob(drawCover(test));
-        await downloadBlobAsync(blob, `${String(index + 1).padStart(3, "0")}_${safeFilename(test.title)}.png`, index * 160);
+        await downloadBlobAsync(blob, `${String(index + 1).padStart(3, "0")}_${safeFilename(test.coverThemeName || "封面")}_${safeFilename(test.title)}.png`, index * 160);
       }
       if (state.tests.length > 20) {
         toast("浏览器已下载前 20 张；建议使用 Chrome 选择文件夹批量导出");
@@ -2453,7 +2497,7 @@ async function downloadCurrentCover() {
   if (!test) return;
   try {
     const blob = await canvasToBlob(drawCover(test));
-    await downloadBlobAsync(blob, `${safeFilename(test.topic)}_封面.png`);
+    await downloadBlobAsync(blob, `${safeFilename(test.topic)}_${safeFilename(test.coverThemeName || "封面")}.png`);
     toast("封面已下载");
   } catch (error) {
     console.error(error);
@@ -2461,7 +2505,7 @@ async function downloadCurrentCover() {
   }
 }
 
-function drawCover(test) {
+function drawLegacyCover(test) {
   const canvas = el.coverCanvas;
   const ctx = canvas.getContext("2d");
   const width = 1080;
@@ -2561,6 +2605,405 @@ function drawCover(test) {
   ctx.textAlign = "left";
 
   return canvas;
+}
+
+function drawCover(test) {
+  const canvas = el.coverCanvas;
+  const ctx = canvas.getContext("2d");
+  const width = 1080;
+  const height = 1440;
+  canvas.width = width;
+  canvas.height = height;
+  const theme = COVER_THEMES.find((item) => item.id === test.coverTheme)
+    || COVER_THEMES.find((item) => item.id === test.theme)
+    || COVER_THEMES[0];
+
+  ctx.clearRect(0, 0, width, height);
+  drawCoverBackground(ctx, theme, width, height);
+  drawCoverDecorations(ctx, test, theme, width, height);
+  drawCoverContent(ctx, test, theme, width, height);
+  return canvas;
+}
+
+function drawCoverBackground(ctx, theme, width, height) {
+  const gradient = ctx.createLinearGradient(0, 0, width, height);
+  gradient.addColorStop(0, theme.bg);
+  gradient.addColorStop(1, theme.bg2);
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, width, height);
+
+  if (theme.layout === "notebook") {
+    ctx.strokeStyle = "rgba(69,112,156,0.13)";
+    ctx.lineWidth = 1.5;
+    for (let y = 120; y < height; y += 42) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(width, y);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = "rgba(218,105,105,0.23)";
+    ctx.beginPath();
+    ctx.moveTo(70, 0);
+    ctx.lineTo(70, height);
+    ctx.stroke();
+  }
+
+  if (theme.layout === "arcade") {
+    ctx.strokeStyle = "rgba(255,255,255,0.035)";
+    ctx.lineWidth = 1;
+    for (let x = 0; x < width; x += 36) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, height);
+      ctx.stroke();
+    }
+    for (let y = 0; y < height; y += 36) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(width, y);
+      ctx.stroke();
+    }
+  }
+
+  if (theme.layout === "postcard") {
+    ctx.fillStyle = "rgba(23,78,120,0.08)";
+    for (let y = 24; y < height; y += 42) {
+      for (let x = 24; x < width; x += 42) {
+        ctx.beginPath();
+        ctx.arc(x, y, 2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+}
+
+function drawCoverDecorations(ctx, test, theme, width, height) {
+  ctx.save();
+  if (theme.layout === "editorial") {
+    ctx.fillStyle = theme.accent;
+    ctx.beginPath();
+    ctx.arc(946, 130, 177, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = hexToRgba(theme.secondary, 0.13);
+    ctx.beginPath();
+    ctx.arc(80, 1230, 255, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = coverAlpha(theme, 0.1);
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(700, -60);
+    ctx.lineTo(980, 460);
+    ctx.stroke();
+  } else if (theme.layout === "postcard") {
+    ctx.strokeStyle = theme.ink;
+    ctx.lineWidth = 5;
+    ctx.strokeRect(42, 42, width - 84, height - 84);
+    ctx.strokeStyle = coverAlpha(theme, 0.28);
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(58, 58, width - 116, height - 116);
+    ctx.fillStyle = hexToRgba(theme.accent, 0.9);
+    ctx.beginPath();
+    ctx.arc(908, 173, 104, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = theme.ink;
+    ctx.lineWidth = 4;
+    ctx.strokeRect(840, 220, 165, 110);
+    ctx.font = "700 19px ui-monospace, Consolas, monospace";
+    ctx.fillStyle = theme.ink;
+    ctx.fillText("AIR MAIL", 865, 270);
+    ctx.font = "800 38px 'Segoe UI Emoji', sans-serif";
+    ctx.fillText("✈", 890, 315);
+  } else if (theme.layout === "film") {
+    drawFilmPerforations(ctx, theme, 0, 66, width, 34);
+    drawFilmPerforations(ctx, theme, 0, height - 108, width, 34);
+    ctx.fillStyle = hexToRgba(theme.accent, 0.92);
+    ctx.beginPath();
+    ctx.arc(910, 160, 112, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = coverAlpha(theme, 0.08);
+    ctx.fillRect(40, 660, width - 80, 2);
+    ctx.save();
+    ctx.translate(1010, 470);
+    ctx.rotate(Math.PI / 2);
+    ctx.fillStyle = coverAlpha(theme, 0.34);
+    ctx.font = "700 17px ui-monospace, Consolas, monospace";
+    ctx.fillText("35MM · COLOR TEST · 01", 0, 0);
+    ctx.restore();
+  } else if (theme.layout === "night") {
+    ctx.fillStyle = theme.secondary;
+    ctx.beginPath();
+    ctx.arc(915, 150, 87, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = theme.bg;
+    ctx.beginPath();
+    ctx.arc(950, 125, 78, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = hexToRgba(theme.accent, 0.35);
+    for (let i = 0; i < 28; i += 1) {
+      const x = 50 + ((i * 179) % 960);
+      const y = 80 + ((i * 257) % 1180);
+      ctx.beginPath();
+      ctx.arc(x, y, i % 4 === 0 ? 4 : 2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = hexToRgba(theme.accent, 0.09);
+    ctx.beginPath();
+    ctx.ellipse(110, 1260, 290, 170, -0.25, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (theme.layout === "zine") {
+    ctx.fillStyle = theme.secondary;
+    ctx.fillRect(0, 0, width, 34);
+    ctx.fillStyle = theme.accent;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(390, 0);
+    ctx.lineTo(0, 540);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = theme.ink;
+    ctx.lineWidth = 5;
+    ctx.strokeRect(44, 74, width - 88, height - 148);
+    ctx.fillStyle = theme.ink;
+    ctx.fillRect(775, 1090, 260, 150);
+    ctx.fillStyle = theme.secondary;
+    ctx.font = "900 33px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("TYPE!", 808, 1183);
+  } else if (theme.layout === "notebook") {
+    ctx.fillStyle = "rgba(255,241,189,0.72)";
+    ctx.save();
+    ctx.translate(390, 118);
+    ctx.rotate(-0.035);
+    ctx.fillRect(-180, -38, 360, 76);
+    ctx.restore();
+    ctx.fillStyle = coverAlpha(theme, 0.62);
+    for (let y = 70; y < height; y += 80) {
+      ctx.beginPath();
+      ctx.arc(40, y, 5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.strokeStyle = hexToRgba(theme.accent, 0.5);
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(925, 225, 72, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(925, 225, 45, 0, Math.PI * 2);
+    ctx.stroke();
+  } else if (theme.layout === "gallery") {
+    ctx.strokeStyle = theme.ink;
+    ctx.lineWidth = 3;
+    ctx.strokeRect(56, 56, width - 112, height - 112);
+    ctx.globalAlpha = 0.035;
+    ctx.fillStyle = theme.ink;
+    ctx.font = "900 330px Georgia, serif";
+    ctx.fillText("01", 620, 760);
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = theme.ink;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(82, 245);
+    ctx.lineTo(998, 245);
+    ctx.stroke();
+    ctx.font = "700 17px ui-monospace, Consolas, monospace";
+    ctx.fillStyle = theme.ink;
+    ctx.fillText("CURATED INTEREST / ARCHIVE", 84, 224);
+  } else if (theme.layout === "candy") {
+    ctx.fillStyle = hexToRgba(theme.secondary, 0.58);
+    ctx.beginPath();
+    ctx.arc(875, 190, 190, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = hexToRgba(theme.accent, 0.17);
+    ctx.beginPath();
+    ctx.arc(175, 1240, 260, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = hexToRgba(theme.accent, 0.36);
+    ctx.lineWidth = 3;
+    ctx.strokeRect(46, 46, width - 92, height - 92);
+  } else if (theme.layout === "arcade") {
+    ctx.strokeStyle = theme.accent;
+    ctx.lineWidth = 4;
+    ctx.strokeRect(42, 42, width - 84, height - 84);
+    ctx.strokeStyle = theme.secondary;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(58, 58, width - 116, height - 116);
+    ctx.fillStyle = theme.secondary;
+    ctx.beginPath();
+    ctx.arc(910, 170, 112, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = coverAlpha(theme, 0.035);
+    for (let y = 0; y < height; y += 7) {
+      ctx.fillRect(0, y, width, 2);
+    }
+  } else if (theme.layout === "botanical") {
+    ctx.fillStyle = hexToRgba(theme.secondary, 0.58);
+    ctx.beginPath();
+    ctx.ellipse(905, 145, 150, 84, -0.55, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(995, 270, 120, 55, 0.6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = hexToRgba(theme.accent, 0.2);
+    ctx.beginPath();
+    ctx.ellipse(80, 1265, 260, 160, 0.3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = hexToRgba(theme.ink, 0.12);
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(35, 880);
+    ctx.bezierCurveTo(260, 730, 300, 1110, 470, 980);
+    ctx.stroke();
+  } else if (theme.layout === "brutalist") {
+    ctx.strokeStyle = theme.ink;
+    ctx.lineWidth = 10;
+    ctx.strokeRect(30, 30, width - 60, height - 60);
+    ctx.fillStyle = theme.ink;
+    ctx.fillRect(0, 620, 240, 250);
+    ctx.fillStyle = theme.accent;
+    ctx.fillRect(880, 0, 200, 380);
+    ctx.fillStyle = theme.secondary;
+    ctx.fillRect(770, 1160, 240, 160);
+    ctx.strokeStyle = theme.ink;
+    ctx.lineWidth = 4;
+    ctx.strokeRect(770, 1160, 240, 160);
+  } else if (theme.layout === "cinema") {
+    ctx.fillStyle = hexToRgba(theme.accent, 0.95);
+    ctx.beginPath();
+    ctx.arc(902, 155, 118, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = coverAlpha(theme, 0.16);
+    ctx.lineWidth = 2;
+    ctx.strokeRect(55, 55, width - 110, height - 110);
+    ctx.fillStyle = theme.bg;
+    ctx.beginPath();
+    ctx.arc(55, 720, 50, 0, Math.PI * 2);
+    ctx.arc(width - 55, 720, 50, 0, Math.PI * 2);
+    ctx.fill();
+    drawFilmPerforations(ctx, theme, 0, height - 90, width, 26);
+  }
+  ctx.restore();
+}
+
+function drawCoverContent(ctx, test, theme, width, height) {
+  const config = getCoverContentConfig(theme.layout);
+  const ink = theme.ink;
+  const muted = coverAlpha(theme, 0.62);
+  const border = coverAlpha(theme, 0.17);
+  const surface = theme.dark ? "rgba(255,255,255,0.07)" : "rgba(255,255,255,0.58)";
+  const badgeInk = theme.dark ? theme.bg : theme.ink;
+
+  roundedRect(ctx, config.x, 72, config.badgeWidth, 58, theme.layout === "brutalist" || theme.layout === "gallery" ? 0 : 29);
+  ctx.fillStyle = theme.secondary;
+  ctx.fill();
+  if (theme.layout === "brutalist" || theme.layout === "gallery") {
+    ctx.strokeStyle = theme.ink;
+    ctx.lineWidth = 3;
+    ctx.stroke();
+  }
+  ctx.fillStyle = badgeInk;
+  ctx.font = "800 23px 'Microsoft YaHei', sans-serif";
+  ctx.fillText("XHS INTEREST TEST", config.x + 28, 109);
+
+  ctx.font = `400 ${config.emojiSize}px 'Segoe UI Emoji', 'Microsoft YaHei', sans-serif`;
+  ctx.fillStyle = ink;
+  ctx.fillText(test.packEmoji, config.x - 4, config.emojiY);
+
+  ctx.fillStyle = theme.accent;
+  ctx.font = `700 ${config.topicSize}px 'Microsoft YaHei', sans-serif`;
+  ctx.fillText(`你的「${test.topic}」隐藏人格`, config.x, config.topicY);
+
+  let titleFontSize = coverTitleSize(test.title, config);
+  ctx.font = `900 ${titleFontSize}px ${coverTitleFamily(theme.layout)}`;
+  ctx.fillStyle = ink;
+  let titleLines = wrapCanvasText(ctx, test.title, config.titleWidth);
+  while (titleLines.length > 4 && titleFontSize > 48) {
+    titleFontSize -= 4;
+    ctx.font = `900 ${titleFontSize}px ${coverTitleFamily(theme.layout)}`;
+    titleLines = wrapCanvasText(ctx, test.title, config.titleWidth);
+  }
+  titleLines.slice(0, 4).forEach((line, index) => {
+    ctx.fillText(line, config.x, config.titleY + index * (titleFontSize * 1.2));
+  });
+
+  const titleBottom = config.titleY + Math.min(titleLines.length, 4) * titleFontSize * 1.2;
+  const lineY = Math.max(920, titleBottom + 28);
+  ctx.strokeStyle = border;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(config.x, lineY);
+  ctx.lineTo(width - config.x, lineY);
+  ctx.stroke();
+
+  ctx.fillStyle = muted;
+  ctx.font = "500 26px 'Microsoft YaHei', sans-serif";
+  ctx.fillText(`${test.questions.length} 道选择题  ·  ${test.results.length} 种结果`, config.x, lineY + 54);
+  ctx.fillText("凭第一直觉选择", config.x, lineY + 94);
+
+  const resultsY = 1085;
+  test.results.slice(0, 6).forEach((result, index) => {
+    const column = index % 2;
+    const row = Math.floor(index / 2);
+    const cardX = config.x + column * (config.resultWidth + 20);
+    const cardY = resultsY + row * 72;
+    roundedRect(ctx, cardX, cardY, config.resultWidth, 58, theme.layout === "brutalist" || theme.layout === "gallery" ? 0 : 12);
+    ctx.fillStyle = index === 0 ? hexToRgba(theme.accent, theme.dark ? 0.22 : 0.3) : surface;
+    ctx.fill();
+    ctx.strokeStyle = index === 0 ? hexToRgba(theme.accent, 0.78) : border;
+    ctx.lineWidth = index === 0 ? 2 : 1.2;
+    ctx.stroke();
+    ctx.fillStyle = index === 0 ? theme.accent : muted;
+    ctx.font = "700 18px ui-monospace, Consolas, monospace";
+    ctx.fillText(`0${index + 1}`, cardX + 17, cardY + 36);
+    ctx.fillStyle = ink;
+    ctx.font = "600 20px 'Microsoft YaHei', sans-serif";
+    ctx.fillText(result.shortName, cardX + 61, cardY + 36);
+  });
+
+  ctx.fillStyle = coverAlpha(theme, 0.42);
+  ctx.font = "400 19px 'Microsoft YaHei', sans-serif";
+  ctx.fillText("仅供兴趣探索与娱乐 · 无标准答案", config.x, 1356);
+  ctx.textAlign = "right";
+  ctx.font = "700 18px ui-monospace, Consolas, monospace";
+  ctx.fillText(`TYPE / ${String(test.results.length).padStart(2, "0")}`, width - config.x, 1356);
+  ctx.textAlign = "left";
+}
+
+function getCoverContentConfig(layout) {
+  if (layout === "postcard") return { x: 112, emojiY: 340, emojiSize: 104, topicY: 405, topicSize: 26, titleY: 500, titleWidth: 810, badgeWidth: 350, resultWidth: 407 };
+  if (layout === "gallery") return { x: 84, emojiY: 305, emojiSize: 90, topicY: 365, topicSize: 23, titleY: 445, titleWidth: 880, badgeWidth: 350, resultWidth: 440 };
+  if (layout === "notebook") return { x: 92, emojiY: 320, emojiSize: 96, topicY: 380, topicSize: 24, titleY: 455, titleWidth: 850, badgeWidth: 360, resultWidth: 424 };
+  if (layout === "brutalist") return { x: 86, emojiY: 330, emojiSize: 100, topicY: 390, topicSize: 26, titleY: 465, titleWidth: 760, badgeWidth: 350, resultWidth: 420 };
+  if (layout === "zine") return { x: 88, emojiY: 335, emojiSize: 102, topicY: 397, topicSize: 26, titleY: 475, titleWidth: 790, badgeWidth: 356, resultWidth: 414 };
+  if (layout === "arcade") return { x: 86, emojiY: 328, emojiSize: 100, topicY: 390, topicSize: 25, titleY: 465, titleWidth: 840, badgeWidth: 365, resultWidth: 420 };
+  return { x: 82, emojiY: 332, emojiSize: 112, topicY: 393, topicSize: 28, titleY: 475, titleWidth: 900, badgeWidth: 378, resultWidth: 438 };
+}
+
+function coverTitleSize(title, config) {
+  if (config.titleWidth < 800) return title.length > 22 ? 72 : 82;
+  return title.length > 24 ? 76 : title.length > 17 ? 84 : 92;
+}
+
+function coverTitleFamily(layout) {
+  if (["zine", "arcade", "brutalist"].includes(layout)) {
+    return "'Microsoft YaHei', 'PingFang SC', sans-serif";
+  }
+  if (layout === "gallery") return "'Songti SC', 'Noto Serif CJK SC', serif";
+  return "'Microsoft YaHei', 'PingFang SC', sans-serif";
+}
+
+function drawFilmPerforations(ctx, theme, x, y, width, height) {
+  ctx.save();
+  ctx.fillStyle = theme.dark ? "rgba(0,0,0,0.55)" : "rgba(255,255,255,0.5)";
+  ctx.fillRect(x, y, width, height);
+  ctx.fillStyle = theme.bg;
+  for (let holeX = x + 14; holeX < x + width; holeX += 34) {
+    roundedRect(ctx, holeX, y + 7, 17, height - 14, 3);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function coverAlpha(theme, alpha) {
+  return theme.dark ? `rgba(255,255,255,${alpha})` : `rgba(0,0,0,${alpha})`;
 }
 
 function wrapCanvasText(ctx, text, maxWidth) {
